@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+
+<html lang = 'en'>
+    <head>
+        <meta name = 'viewport' content = 'width=1536,height=730,initial-scale=1'>
+        <title>All In One AI Hub</title>
+        <link rel = 'stylesheet' href = 'AI_Hub_Beautifier.css'><link rel = 'icon' href = 'AI_Hub_Icon.png'>
+    </head>
+    <body>
+        <noscript>
+            <div id = 'noscript_card' role = 'alert'>
+                <span id = 'noscript_icon' aria-hidden = 'true'>⚠️</span>
+                <h1>JavaScript is disabled!</h1>
+                <p>Please enable JavaScript, as it is necessary for the working and proper functioning of this website.</p>
+                <p id = 'noscript_steps'>Turn JavaScript on in your browser settings (or disable the extension that blocks it for this site), then reload this page.</p>
+            </div>
+        </noscript>
+        <div id = 'top_screen'>
+        <header>
+            <div id = 'brand'>
+                <div id = 'logo'>
+                    <span id = 'logo_top'></span>
+                    <span id = 'logo_side'></span>
+                    <span id = 'logo_bottom'></span>
+                </div>
+                <div>
+                    <h1 id = 'brand_title'>ALL IN ONE AI GENERATION HUB</h1>
+                    <p><b id = 'brand_text' class = 'text'>Text</b><b id = 'brand_image' class = 'image'>Image</b><b id = 'brand_video' class = 'video'>Video</b><b class = 'code'>Document</b></p>
+                    <p>Create, Transform and Chain them in one place</p>
+                </div>
+            </div>
+            <div id = 'user'>
+                <img id = 'user_photo' src = 'https://www.gravatar.com/avatar/?d=mp'>
+                <div id = 'user_info'>
+                    <p><strong>Username</strong><span id = 'user_name'>Loading…</span></p>
+                    <p><strong>Email</strong><span id = 'user_email'>Loading…</span></p>
+                    <p><strong>Account created</strong><span id = 'accountcreationtime'>Loading…</span></p>
+                </div>
+                <div id = 'auth_actions'>
+                    <button id = 'auth_toggle_btn'>Sign In</button>
+                    <button id = 'delete_account_btn' type = 'button' disabled>🗑 Delete Account</button>
+                </div>
+            </div>
+        </header>
+        <section>
+            <h2 id = 'intro_title'>One workspace. <span id = 'intro_text'>Ten AI spaces.</span> <span id = 'intro_image'>Endless</span> <span id = 'intro_video'>chains.</span></h2>
+            <p id = 'intro_desc'><span id = 'intro_line'>Write with AI, create images, make videos, turn files into documents, then send any result straight into the next space.</span><br>Everything you make is saved to your account.</p>
+            <div id = 'intro_stats'>
+                <div class = 'stat_text'><strong>3</strong><span>Text Spaces</span></div>
+                <div class = 'stat_image'><strong>3</strong><span>Image Spaces</span></div>
+                <div class = 'stat_video'><strong>3</strong><span>Video Spaces</span></div>
+                <div class = 'stat_code'><strong>1</strong><span>Document Space</span></div>
+                <div class = 'stat_tool'><strong>3</strong><span>Free Tools</span></div>
+            </div>
+            <p id = 'intro_signin'>Sign in with Google (top right) to use the AI spaces. <br>The Video Clipper, Video Merger and Image Editor work without signing in. <br>Your history stays private to your account.</p>
+        </section>
+        <nav>
+            <button id = 'nav_text'>AI Text</button>
+            <button id = 'nav_image'>AI Image</button>
+            <button id = 'nav_video'>AI Video</button>
+            <button id = 'nav_code'>AI Documents</button>
+            <button id = 'nav_tool'>Others</button>
+            <button id = 'nav_history'>History</button>
+            <button id = 'nav_footer'>Footer</button>
+        </nav>
+        </div>
+        <div id = 'plan_panel'>
+            <div id = 'plan_bar'>
+                <div id = 'plan_summary'>
+                    <h2 id = 'plan_name'>Free plan</h2>
+                    <p id = 'plan_status'>Sign in with Google to get your free AI generations.</p>
+                    <div id = 'plan_meter' aria-hidden = 'true' hidden></div>
+                </div>
+                <div id = 'plan_offer' hidden>
+                    <p id = 'plan_price'></p>
+                    <p id = 'plan_perks'>Unlimited AI generations and no ads</p>
+                </div>
+                <button type = 'button' id = 'plan_buy' hidden>Upgrade to Pro</button>
+                <div id = 'plan_redeem_box' hidden><input type = 'text' id = 'plan_redeem_code' placeholder = 'Redeem code' aria-label = 'Redeem code' autocomplete = 'off' spellcheck = 'false'><button type = 'button' id = 'plan_redeem'>Redeem</button></div>
+                <button type = 'button' id = 'plan_cancel' hidden>Cancel subscription</button>
+            </div>
+            <div id = 'plan_result' role = 'status' hidden>
+                <p><strong id = 'plan_result_title'></strong></p>
+                <p id = 'plan_result_text'></p>
+                <p id = 'plan_result_message' hidden></p>
+                <button type = 'button' id = 'plan_result_close'>Got it</button>
+            </div>
+            <div id = 'plan_pay' hidden>
+                <div id = 'plan_dest'>
+                    <img id = 'plan_qr' alt = 'Payment QR code' hidden>
+                    <div id = 'plan_dest_actions'>
+                        <a id = 'plan_link' hidden>Open in UPI app (on your phone)</a>
+                        <button type = 'button' id = 'plan_url_copy' hidden>Copy payment link</button>
+                    </div>
+                    <p id = 'plan_upi'></p>
+                </div>
+                <div id = 'plan_form'>
+                    <p id = 'plan_steps'>Pay <strong id = 'plan_amount'></strong> with any UPI app, then submit your details below.</p>
+                    <p id = 'plan_utr_help'><strong>UTR:</strong> the 12-digit reference in your payment details. Paytm: UPI Ref No. PhonePe: UTR. Google Pay: UPI transaction ID.</p>
+                    <div id = 'plan_fields'>
+                        <div class = 'plan_field'>
+                            <input type = 'text' id = 'plan_reference' inputmode = 'numeric' placeholder = '12 digit UTR / UPI Ref No' aria-label = '12 digit UTR or UPI reference number (required)' autocomplete = 'off'>
+                            <p class = 'plan_err' id = 'plan_reference_err' aria-live = 'polite' hidden></p>
+                        </div>
+                        <div class = 'plan_field'>
+                            <input type = 'text' id = 'plan_payer' maxlength = '60' placeholder = 'Name on the paying UPI account' aria-label = 'Name on the paying UPI account (required)'>
+                            <p class = 'plan_err' id = 'plan_payer_err' aria-live = 'polite' hidden></p>
+                        </div>
+                        <div class = 'plan_field'>
+                            <input type = 'text' id = 'plan_payer_upi' maxlength = '164' placeholder = 'UPI ID you paid from (name@bank)' aria-label = 'UPI ID you paid from (required)' autocapitalize = 'off' spellcheck = 'false'>
+                            <p class = 'plan_err' id = 'plan_payer_upi_err' aria-live = 'polite' hidden></p>
+                        </div>
+                    </div>
+                    <div id = 'plan_checks'>
+                        <div class = 'plan_check'>
+                            <p id = 'plan_utr_warn'><strong>Check your UTR.</strong> An incorrect number leads to rejection, even if you paid. Screenshots alone are not accepted.</p>
+                            <label id = 'plan_utr_agree_label'><input type = 'checkbox' id = 'plan_utr_agree'> I have verified the UTR and accept responsibility for any error.</label>
+                            <p class = 'plan_err' id = 'plan_utr_agree_err' aria-live = 'polite' hidden></p>
+                        </div>
+                        <div class = 'plan_check'>
+                            <p id = 'plan_warn'><strong>No refunds.</strong> All payments are final, even if you cancel.</p>
+                            <label id = 'plan_agree_label'><input type = 'checkbox' id = 'plan_agree'> I accept the no-refund policy.</label>
+                            <p class = 'plan_err' id = 'plan_agree_err' aria-live = 'polite' hidden></p>
+                        </div>
+                    </div>
+                    <div id = 'plan_actions'>
+                        <button type = 'button' id = 'plan_submit'>Submit payment for verification</button>
+                        <button type = 'button' id = 'plan_back'>Close payment steps</button>
+                    </div>
+                </div>
+            </div>
+            <div id = 'plan_cancel_box' hidden>
+                <p><strong>Cancel your Pro subscription?</strong></p>
+                <p id = 'plan_cancel_text'></p>
+                <button type = 'button' id = 'plan_cancel_keep'>Keep Pro</button>
+                <button type = 'button' id = 'plan_cancel_confirm'>Yes, cancel my subscription</button>
+            </div>
+        </div>
+        <main>
+            <h2 id = 'sec_text'>AI Text Generators<small>Text · Image · Video in, written text out</small></h2>
+            <form id = 'tt'>
+                <h3><b class = 'text'>Text</b> → <b class = 'text'>Text</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label for = 'tt_input' class = 'field_label_text'>Write instructions or ask question about file</label>
+                <textarea id = 'tt_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'tt_output' class = 'output'>Your AI-written text will appear here</div>
+                <span id = 'tt_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'tt_to_tt' class = 'route_text'><b class = 'text'>Text</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'tt_to_ti' class = 'route_image'><b class = 'text'>Text</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'tt_to_tv' class = 'route_video'><b class = 'text'>Text</b> → <b class = 'video'>Video</b></span></div>
+                <button type = 'button' id = 'tt_download' class = 'download'>Save text as file</button>
+                <button class = 'go'>Generate Text</button>
+                <button type = 'button' id = 'tt_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <form id = 'it'>
+                <h3><b class = 'image'>Image</b> → <b class = 'text'>Text</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label class = 'field_label_image'>Upload image to describe or question about</label>
+                <input type = 'file' id = 'it_file' class = 'file_input'>
+                <input type = 'text' id = 'it_url' class = 'url_input'>
+                <div id = 'it_actual_input' class = 'actual_input'>Your uploaded image will be previewed here</div>
+                <label class = 'field_label_text'>What should AI tell you about this image?</label>
+                <textarea id = 'it_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'it_output' class = 'output'>Your AI-written text will appear here</div>
+                <span id = 'it_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'it_to_tt' class = 'route_text'><b class = 'text'>Text</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'it_to_ti' class = 'route_image'><b class = 'text'>Text</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'it_to_tv' class = 'route_video'><b class = 'text'>Text</b> → <b class = 'video'>Video</b></span>
+                </div>
+                <button type = 'button' id = 'it_download' class = 'download'>Save text as file</button>
+                <button class = 'go'>Generate Text</button>
+                <button type = 'button' id = 'it_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <form id = 'vt'>
+                <h3><b class = 'video'>Video</b> → <b class = 'text'>Text</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label class = 'field_label_video'>Upload video to analyze or question about</label>
+                <input type = 'file' id = 'vt_file' class = 'file_input'>
+                <input type = 'text' id = 'vt_url' class = 'url_input'>
+                <div id = 'vt_actual_input' class = 'actual_input'>Your uploaded video will be previewed here</div>
+                <label class = 'field_label_text'>What should the AI tell you about this video?</label>
+                <textarea id = 'vt_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'vt_output' class = 'output'>Your AI-written text will appear here</div>
+                <span id = 'vt_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'vt_to_tt' class = 'route_text'><b class = 'text'>Text</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'vt_to_ti' class = 'route_image'><b class = 'text'>Text</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'vt_to_tv' class = 'route_video'><b class = 'text'>Text</b> → <b class = 'video'>Video</b></span>
+                </div>
+                <button type = 'button' id = 'vt_download' class = 'download'>Save text as file</button>
+                <button class = 'go'>Generate Text</button>
+                <button type = 'button' id = 'vt_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <h2 id = 'sec_image'>AI Image Generators<small>Text · Image · Video in, images out</small></h2>
+            <form id = 'ti'>
+                <h3><b class = 'text'>Text</b> → <b class = 'image'>Image</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label class = 'field_label_text'>Describe the image you want to be generated</label>
+                <textarea id = 'ti_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'ti_output' class = 'output'>Your AI-created image will appear here</div>
+                <span id = 'ti_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'ti_to_it' class = 'route_text'><b class = 'image'>Image</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'ti_to_ii' class = 'route_image'><b class = 'image'>Image</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'ti_to_iv' class = 'route_video'><b class = 'image'>Image</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'ti_to_ie' class = 'route_tool'><b class = 'tool'>Image Editor</b></span>
+                    <span id = 'ti_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'ti_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'ti_download' class = 'download'>Download Image</button>
+                <button class = 'go'>Generate Image</button>
+                <button type = 'button' id = 'ti_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <form id = 'ii'>
+                <h3><b class = 'image'>Image</b> → <b class = 'image'>Image</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label class = 'field_label_image'>Upload an image to transform or enchance</label>
+                <input type = 'file' id = 'ii_file' class = 'file_input'>
+                <input type = 'text' id = 'ii_url' class = 'url_input'>
+                <div id = 'ii_actual_input' class = 'actual_input'>Your uploaded image will be previewed here</div>
+                <label class = 'field_label_text'>Describe how the image should change</label>
+                <textarea id = 'ii_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'ii_output' class = 'output'>Your AI-transformed image will appear here</div>
+                <span id = 'ii_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'ii_to_it' class = 'route_text'><b class = 'image'>Image</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'ii_to_ii' class = 'route_image'><b class = 'image'>Image</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'ii_to_iv' class = 'route_video'><b class = 'image'>Image</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'ii_to_ie' class = 'route_tool'><b class = 'tool'>Image Editor</b></span>
+                    <span id = 'ii_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'ii_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'ii_download' class = 'download'>Download Image</button>
+                <button class = 'go'>Generate Image</button>
+                <button type = 'button' id = 'ii_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <form id = 'vi'>
+                <h3><b class = 'video'>Video</b> → <b class = 'image'>Image</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label class = 'field_label_video'>Upload video to get summarized image from</label>
+                <input type = 'file' id = 'vi_file' class = 'file_input'>
+                <input type = 'text' id = 'vi_url' class = 'url_input'>
+                <div id = 'vi_actual_input' class = 'actual_input'>Your uploaded video will be previewed here</div>
+                <label class = 'field_label_text'>Describe the image you want from this video</label>
+                <textarea id = 'vi_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'vi_output' class = 'output'>Your AI-created image will appear here</div>
+                <span id = 'vi_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'vi_to_it' class = 'route_text'><b class = 'image'>Image</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'vi_to_ii' class = 'route_image'><b class = 'image'>Image</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'vi_to_iv' class = 'route_video'><b class = 'image'>Image</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'vi_to_ie' class = 'route_tool'><b class = 'tool'>Image Editor</b></span>
+                    <span id = 'vi_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'vi_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'vi_download' class = 'download'>Download Image</button>
+                <button class = 'go'>Generate Image</button>
+                <button type = 'button' id = 'vi_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <h2 id = 'sec_video'>AI Video Generators<small>Text · Image · Video in, videos out</small></h2>
+            <form id = 'tv'>
+                <h3><b class = 'text'>Text</b> → <b class = 'video'>Video</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label class = 'field_label_text'>Describe the video you want to be generated</label>
+                <textarea id = 'tv_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'tv_output' class = 'output'>Your AI-created video will appear here</div>
+                <span id = 'tv_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'tv_to_vt' class = 'route_text'><b class = 'video'>Video</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'tv_to_vi' class = 'route_image'><b class = 'video'>Video</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'tv_to_vv' class = 'route_video'><b class = 'video'>Video</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'tv_to_vc' class = 'route_tool'><b class = 'tool'>Video Clipper</b></span>
+                    <span id = 'tv_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'tv_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'tv_download' class = 'download'>Download Video</button>
+                <button class = 'go'>Generate Video</button>
+                <button type = 'button' id = 'tv_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <form id = 'iv'>
+                <h3><b class = 'image'>Image</b> → <b class = 'video'>Video</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label class = 'field_label_image'>Upload image to animate or make scene of</label>
+                <input type = 'file' id = 'iv_file' class = 'file_input'>
+                <input type = 'text' id = 'iv_url' class = 'url_input'>
+                <div id = 'iv_actual_input' class = 'actual_input'>Your uploaded image will be previewed here</div>
+                <label class = 'field_label_text'>Describe how image shall move and animate</label>
+                <textarea id = 'iv_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'iv_output' class = 'output'>Your AI-animated video will appear here</div>
+                <span id = 'iv_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'iv_to_vt' class = 'route_text'><b class = 'video'>Video</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'iv_to_vi' class = 'route_image'><b class = 'video'>Video</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'iv_to_vv' class = 'route_video'><b class = 'video'>Video</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'iv_to_vc' class = 'route_tool'><b class = 'tool'>Video Clipper</b></span>
+                    <span id = 'iv_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'iv_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'iv_download' class = 'download'>Download Video</button>
+                <button class = 'go'>Generate Video</button>
+                <button type = 'button' id = 'iv_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <form id = 'vv'>
+                <h3><b class = 'video'>Video</b> → <b class = 'video'>Video</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                <label class = 'field_label_video'>Upload video to transform/change setting of</label>
+                <input type = 'file' id = 'vv_file' class = 'file_input'>
+                <input type = 'text' id = 'vv_url' class = 'url_input'>
+                <div id = 'vv_actual_input' class = 'actual_input'>Your uploaded video will be previewed here</div>
+                <label class = 'field_label_text'>Describe how video should change and look</label>
+                <textarea id = 'vv_input' class = 'prompt'></textarea>
+                <div class = 'opts' hidden>
+                    <label class = 'opt_f_mode' hidden><span class = 'opt_lbl'>What should the AI do with your video?</span><select class = 'opt_ctl_mode'></select></label>
+                    <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    <label class = 'opt_f_res' hidden><span class = 'opt_lbl'>Resolution</span><select class = 'opt_ctl_resolution'></select></label>
+                    <label class = 'opt_f_quality' hidden><span class = 'opt_lbl'>Quality</span><select class = 'opt_ctl_quality'></select></label>
+                    <label class = 'opt_f_dur' hidden><span class = 'opt_lbl'>Duration</span><select class = 'opt_ctl_duration'></select></label>
+                    <label class = 'opt_f_audio' hidden><span class = 'opt_lbl'>Audio</span><select class = 'opt_ctl_audio'></select></label>
+                </div>
+                <div id = 'vv_output' class = 'output'>Your AI-transformed video will appear here</div>
+                <span id = 'vv_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'vv_to_vt' class = 'route_text'><b class = 'video'>Video</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'vv_to_vi' class = 'route_image'><b class = 'video'>Video</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'vv_to_vv' class = 'route_video'><b class = 'video'>Video</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'vv_to_vc' class = 'route_tool'><b class = 'tool'>Video Clipper</b></span>
+                    <span id = 'vv_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'vv_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'vv_download' class = 'download'>Download Video</button>
+                <button class = 'go'>Generate Video</button>
+                <button type = 'button' id = 'vv_cancel' class = 'cancel'>Cancel Generation</button>
+            </form>
+            <h2 id = 'sec_code'>AI Document Generators<small>Text · Code · PDF · Word · PowerPoint · Excel in, Code and Text Files Out</small></h2>
+            <div class = 'space_row'>
+                <form id = 'fc'>
+                    <h3><b class = 'code'>Document</b><input type = 'text' readonly tabindex = '-1' hidden title = 'Provider'></h3>
+                    <label class = 'field_label_code'>Source Files : Text, Code (.py .java .c .cpp .html .css .js .sql .pro), .env, PDF, Word, PowerPoint, Excel, CSV, .dat/Binary/Machine Code, plus anything Gemini reads directly: Images (PNG, JPG, WebP, HEIC, HEIF), Video (MP4, MOV, AVI, WebM, MPEG...), Audio (MP3, WAV, AAC, OGG, FLAC...). <i class = 'label_break'></i>Gemini cannot read GIF, ZIP or old .doc/.ppt/.xls files. <em class = 'tag_opt'>Optional</em></label>
+                    <input type = 'file' id = 'fc_file' class = 'file_input' multiple>
+                    <input type = 'text' id = 'fc_url' class = 'url_input'>
+                    <div id = 'fc_actual_input' class = 'actual_input'>Your uploaded files will be listed here. Files are optional, you can also just describe what to create</div>
+                    <label class = 'field_label_code'>Describe the Document to Create, or what to do with your files (if any) <em class = 'tag_req'>Required</em></label>
+                    <textarea id = 'fc_input' class = 'prompt'></textarea>
+                    <div class = 'opts' hidden>
+                        <label class = 'opt_f_model' hidden><span class = 'opt_lbl'>Model</span><select class = 'opt_ctl_model'></select></label>
+                    </div>
+                    <div id = 'fc_output' class = 'output'>Your generated document will appear here</div>
+                    <span id = 'fc_time' class = 'gen_time'></span>
+                    <button type = 'button' id = 'fc_download' class = 'download'>Download File</button>
+                    <button class = 'go'>Generate File</button>
+                    <button type = 'button' id = 'fc_cancel' class = 'cancel'>Cancel Generation</button>
+                </form>
+            </div>
+            <h2 id = 'sec_others'>Others<small>Free helper tools · no AI · not saved to history</small></h2>
+            <form id = 'vc'>
+                <h3><b class = 'video'>Video</b> → <b class = 'tool'>Video Clipper</b></h3>
+                <label class = 'field_label_video'>Upload a Video to Trim or Extract Frame of</label>
+                <input type = 'file' id = 'vc_file' class = 'file_input'>
+                <input type = 'text' id = 'vc_url' class = 'url_input'>
+                <div id = 'vc_actual_input' class = 'actual_input'>Your uploaded video will be previewed here</div>
+                <div id = 'vc_trim_controls'>
+                    <div class = 'trim_block'>
+                        <label class = 'trim_label'>Start Timestamp</label>
+                        <div class = 'trim_time'>
+                            <input type = 'number' id = 'vc_start_hour' class = 'num_input_time'>
+                            <span class = 'time_unit'>hh</span>
+                            <input type = 'number' id = 'vc_start_minute' class = 'num_input_time'>
+                            <span class = 'time_unit'>mm</span>
+                            <input type = 'number' id = 'vc_start_second' class = 'num_input_time'>
+                            <span class = 'time_unit'>ss</span>
+                            <input type = 'number' id = 'vc_start_ms' class = 'num_input_time'><span class = 'time_unit'>ms</span>
+                        </div>
+                        <div id = 'vc_start_frame_preview' class = 'frame_preview'>Start Frame Preview</div>
+                        <div class = 'frame_routes'>
+                            <span id = 'vc_start_to_it' class = 'route_text'><b class = 'image'>Image</b> → <b class = 'text'>Text</b></span>
+                            <span id = 'vc_start_to_ii' class = 'route_image'><b class = 'image'>Image</b> → <b class = 'image'>Image</b></span>
+                            <span id = 'vc_start_to_iv' class = 'route_video'><b class = 'image'>Image</b> → <b class = 'video'>Video</b></span>
+                            <span id = 'vc_start_to_ie' class = 'route_tool'><b class = 'tool'>Image Editor</b></span>
+                            <span id = 'vc_start_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                            <span id = 'vc_start_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                        </div>
+                    </div>
+                    <div class = 'trim_block'>
+                        <label class = 'trim_label'>End Timestamp</label>
+                        <div class = 'trim_time'>
+                            <input type = 'number' id = 'vc_end_hour' class = 'num_input_time'>
+                            <span class = 'time_unit'>hh</span>
+                            <input type = 'number' id = 'vc_end_minute' class = 'num_input_time'>
+                            <span class = 'time_unit'>mm</span>
+                            <input type = 'number' id = 'vc_end_second' class = 'num_input_time'>
+                            <span class = 'time_unit'>ss</span>
+                            <input type = 'number' id = 'vc_end_ms' class = 'num_input_time'>
+                            <span class = 'time_unit'>ms</span>
+                        </div>
+                        <div id = 'vc_end_frame_preview' class = 'frame_preview'>End Frame Preview</div>
+                        <div class = 'frame_routes'>
+                            <span id = 'vc_end_to_it' class = 'route_text'><b class = 'image'>Image</b> → <b class = 'text'>Text</b></span>
+                            <span id = 'vc_end_to_ii' class = 'route_image'><b class = 'image'>Image</b> → <b class = 'image'>Image</b></span>
+                            <span id = 'vc_end_to_iv' class = 'route_video'><b class = 'image'>Image</b> → <b class = 'video'>Video</b></span>
+                            <span id = 'vc_end_to_ie' class = 'route_tool'><b class = 'tool'>Image Editor</b></span>
+                            <span id = 'vc_end_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                            <span id = 'vc_end_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                        </div>
+                    </div>
+                    <div class = 'trim_block vc_audio_block'>
+                        <label class = 'trim_label'>Export</label>
+                        <div class = 'ie_sliders'>
+                            <label class = 'ie_slider_row'><span>Volume</span><input type = 'range' id = 'vc_volume' class = 'ie_slider'><output></output></label>
+                        </div>
+                        <div class = 'ie_grid'>
+                            <label class = 'ie_field'><span>Quality</span><select id = 'vc_quality'></select></label>
+                                <label class = 'ie_field'><span>Format</span><select id = 'vc_format'></select></label>
+                        </div>
+                    </div>
+                </div>
+                <div id = 'vc_output' class = 'output'>Your trimmed video will appear here</div>
+                <span id = 'vc_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'vc_to_vt' class = 'route_text'><b class = 'video'>Video</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'vc_to_vi' class = 'route_image'><b class = 'video'>Video</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'vc_to_vv' class = 'route_video'><b class = 'video'>Video</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'vc_to_vc' class = 'route_tool'><b class = 'tool'>Video Clipper</b></span>
+                    <span id = 'vc_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'vc_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'vc_download' class = 'download'>Download Clipped Video</button>
+                <button id = 'vcsb' class = 'go'>Trim Video</button>
+                <button type = 'button' id = 'vc_cancel' class = 'cancel'>Cancel Trimming</button>
+            </form>
+            <form id = 'mv'>
+                <h3><b class = 'image'>Image</b><span id = 'mv_slash'>/</span><b class = 'video'>Video</b> → <b class = 'tool'>Video Merger</b></h3>
+                <div id = 'mv_actual_input' class = 'actual_input'>Your media lines up here in merge order</div>
+                <div id = 'mv_toolbar'>
+                    <button type = 'button' id = 'mv_clear_all'>Clear All</button>
+                    <div id = 'mv_global_video_speed_wrap' class = 'merger_global'>
+                        <label>Global Video Speed (x)</label>
+                        <input type = 'number' id = 'mv_global_video_speed' class = 'num_input'>
+                    </div>
+                    <div id = 'mv_global_image_duration_wrap' class = 'merger_global'>
+                        <label>Global Image Duration (sec)</label>
+                        <input type = 'number' id = 'mv_global_image_duration' class = 'num_input'>
+                    </div>
+                </div>
+                <div id = 'mv_file_controls'>
+                    <label class = 'field_label_tool'>Upload Images & Videos in Merge Order</label>
+                    <input type = 'file' id = 'mv_files' class = 'file_input' multiple>
+                    <input type = 'text' id = 'mv_url' class = 'url_input'>
+                </div>
+                <div id = 'mv_output' class = 'output'>Your merged video will appear here</div>
+                <span id = 'mv_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'mv_to_vt' class = 'route_text'><b class = 'video'>Video</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'mv_to_vi' class = 'route_image'><b class = 'video'>Video</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'mv_to_vv' class = 'route_video'><b class = 'video'>Video</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'mv_to_vc' class = 'route_tool'><b class = 'tool'>Video Clipper</b></span>
+                    <span id = 'mv_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'mv_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'mv_download' class = 'download'>Download Merged Video</button>
+                <button id = 'mvsgb' class = 'go'>Merge Files</button>
+                <button type = 'button' id = 'mv_cancel' class = 'cancel'>Cancel Merge</button>
+            </form>
+            <form id = 'ie'>
+                <h3><b class = 'image'>Image</b> → <b class = 'tool'>Image Editor</b></h3>
+                <label class = 'field_label_image'>Upload Image to Crop, Rotate/Flip or Adjust</label>
+                <input type = 'file' id = 'ie_file' class = 'file_input'>
+                <input type = 'text' id = 'ie_url' class = 'url_input'>
+                <div id = 'ie_actual_input' class = 'actual_input'>Your uploaded image will be previewed here</div>
+                <div id = 'ie_edit_controls'>
+                    <div class = 'trim_block'>
+                        <label class = 'trim_label'>Crop</label>
+                        <div class = 'ie_grid ie_grid_3'>
+                            <label class = 'ie_field'><span>Shape</span><select id = 'ie_aspect'></select></label>
+                            <label class = 'ie_field'><span>Left</span><input type = 'number' id = 'ie_crop_x' class = 'num_input_time'></label>
+                            <label class = 'ie_field'><span>Top</span><input type = 'number' id = 'ie_crop_y' class = 'num_input_time'></label>
+                            <label class = 'ie_field'><span>Width</span><input type = 'number' id = 'ie_crop_w' class = 'num_input_time'></label>
+                            <label class = 'ie_field'><span>Height</span><input type = 'number' id = 'ie_crop_h' class = 'num_input_time'></label>
+                            <button type = 'button' id = 'ie_crop_reset' class = 'ie_btn'>Reset Crop</button>
+                        </div>
+                    </div>
+                    <div class = 'trim_block'>
+                        <label class = 'trim_label'>Adjust</label>
+                        <div class = 'ie_sliders'>
+                            <label class = 'ie_slider_row'><span>Brightness</span><input type = 'range' id = 'ie_brightness' class = 'ie_slider'><output></output></label>
+                            <label class = 'ie_slider_row'><span>Contrast</span><input type = 'range' id = 'ie_contrast' class = 'ie_slider'><output></output></label>
+                            <label class = 'ie_slider_row'><span>Saturation</span><input type = 'range' id = 'ie_saturation' class = 'ie_slider'><output></output></label>
+                        </div>
+                        <div class = 'ie_grid ie_grid_2 ie_toggles'>
+                            <label class = 'ie_toggle'><input type = 'checkbox' id = 'ie_gray'><span>Black &amp; White</span></label>
+                            <label class = 'ie_toggle'><input type = 'checkbox' id = 'ie_sepia'><span>Sepia</span></label>
+                        </div>
+                        <div class = 'ie_grid ie_grid_2'>
+                            <button type = 'button' id = 'ie_auto' class = 'ie_btn'>✨ Auto Enhance</button>
+                            <button type = 'button' id = 'ie_adjust_reset' class = 'ie_btn'>Reset Adjustments</button>
+                        </div>
+                    </div>
+                    <div class = 'trim_block'>
+                        <label class = 'trim_label'>Orientation</label>
+                        <div class = 'ie_grid ie_grid_2'>
+                            <button type = 'button' id = 'ie_rotate_left' class = 'ie_btn'>⟲ Rotate Left</button>
+                            <button type = 'button' id = 'ie_rotate_right' class = 'ie_btn'>⟳ Rotate Right</button>
+                            <button type = 'button' id = 'ie_flip_h' class = 'ie_btn'>⇋ Flip Horizontal</button>
+                            <button type = 'button' id = 'ie_flip_v' class = 'ie_btn'>⇅ Flip Vertical</button>
+                            <button type = 'button' id = 'ie_orient_reset' class = 'ie_btn ie_wide'>Reset Orientation</button>
+                        </div>
+                    </div>
+                    <div class = 'trim_block'>
+                        <div class = 'ie_head'>
+                            <label class = 'trim_label'>Export</label>
+                            <button type = 'button' id = 'ie_export_reset' class = 'ie_btn'>Reset Export</button>
+                        </div>
+                        <div class = 'ie_grid'>
+                            <label class = 'ie_field'><span>Format</span><select id = 'ie_format'></select></label>
+                        </div>
+                        <p id = 'ie_format_note' class = 'ie_note'></p>
+                        <div class = 'ie_grid'>
+                            <label class = 'ie_field'><span>Resolution</span><select id = 'ie_resolution'></select></label>
+                        </div>
+                    </div>
+                </div>
+                <div id = 'ie_output' class = 'output'>Your refined image will appear here</div>
+                <span id = 'ie_time' class = 'gen_time'></span>
+                <div class = 'routes'>
+                    <span id = 'ie_to_it' class = 'route_text'><b class = 'image'>Image</b> → <b class = 'text'>Text</b></span>
+                    <span id = 'ie_to_ii' class = 'route_image'><b class = 'image'>Image</b> → <b class = 'image'>Image</b></span>
+                    <span id = 'ie_to_iv' class = 'route_video'><b class = 'image'>Image</b> → <b class = 'video'>Video</b></span>
+                    <span id = 'ie_to_ie' class = 'route_tool'><b class = 'tool'>Image Editor</b></span>
+                    <span id = 'ie_to_mv' class = 'route_tool'><b class = 'tool'>Video Merger</b></span>
+                    <span id = 'ie_to_fc' class = 'route_code'><b class = 'code'>Document</b></span>
+                </div>
+                <button type = 'button' id = 'ie_download' class = 'download'>Download Refined Image</button>
+                <button id = 'iesb' class = 'go'>Refine Image</button>
+                <button type = 'button' id = 'ie_cancel' class = 'cancel'>Cancel Refining</button>
+            </form>
+            <details>
+                <summary><h2>Your Generation History <span id = 'history_count'></span></h2></summary>
+                <div id = 'generation_history'><div id = 'history_tools' hidden><button type = 'button' id = 'history_download' hidden>⬇ Download History (JSON)</button><button type = 'button' id = 'history_import' hidden>⬆ Import History (JSON)</button><button type = 'button' id = 'history_clear' hidden>🗑 Clear History</button><input type = 'file' id = 'history_import_file' accept = '.json,application/json' hidden tabindex = '-1'></div><div id = 'history_msg'>Your History (if any) will appear here if you are Signed In</div></div>
+            </details>
+        </main>
+        <aside id = 'ad_slot' aria-label = 'Sponsored'>
+            <small>Advertisement</small>
+            <p><strong>Work without interruptions</strong>Pro removes ads and lifts the generation limit.</p>
+            <button type = 'button' data-scroll = 'plan_panel'>See Pro</button>
+        </aside>
+        <footer>
+            <h2>About the Creator</h2><a href = 'https://www.linkedin.com/in/prajwal250/' target = '_blank'><img src = 'Creator_Photo.jpg' alt = 'Prajwal Das' /></a><p><span class = 'f-copy'>©</span> <span class = 'f-date'>10th Sep 2026</span>, All Rights Reserved.</p>
+            <p>Created by <strong class = 'f-name'>Prajwal Das</strong> for <strong class = 'f-mini'>Major Project</strong> of <strong class = 'f-year'>4th year (final year)</strong> of <strong class = 'f-course'>B.Tech CSE</strong> at <a href = 'https://www.ipec.org.in/' target = '_blank'>IPEC, Ghaziabad</a>, affiliated with <a href = 'https://aktu.ac.in/' target = '_blank'>AKTU, Lucknow</a>.</p>
+            <p>All In One AI Generation Hub puts all ten AI spaces (Text, Image and Video in; Text, Image and Video out; <br>plus File → Document, which turns text, code, PDF, Word, PowerPoint and Excel files into code and text documents) on one single webpage.</p>
+            <p>Send any output straight into another suitable space as its next input, chaining generations with no download and re-upload.</p>
+            <p>Paste a public image or video link as input instead of uploading a file, <br>and pick model, output file type, quality, resolution, duration and audio where offered.</p>
+            <p>Cancel any generation midway, and watch separate generation and hosting timers while it runs, with a retry if hosting fails.</p>
+            <p>Every output is hosted with a permanent public link and saved instantly to your account history with its timestamp and time taken.</p>
+            <p>Browse history anywhere, copy or save text, play videos, delete entries or clear everything, and download or import whole history as JSON.</p>
+            <p>Sign in with Google or User Authentication is mandatory for AI Generation. <br>However Video Clipper (Trim, Frame Extraction), Video Merger and Image Editor (Crop, Adjust, Orientate, Export) don't require Sign In.</p>
+            <p><strong class = 'f-pro'>Project</strong> <strong class = 'f-sta'>Status</strong> : Currently running <strong class = 'f-loc'>locally</strong> for <strong class = 'f-demo'>demonstration</strong>, not publicly <strong class = 'f-host'>hosted</strong> yet.</p>
+            <p><strong class = 'f-found'>Found</strong> a <strong class = 'f-bug'>bug</strong> in the website, or have a <strong class = 'f-sug'>suggestion</strong>? Please <strong class = 'f-let'>let me know</strong> through the <a href = 'https://prajwal250.github.io/User_Contact_Form/' target = '_blank'>Contact Form</a>.</p>
+        </footer>
+        <button id = 'scroll_top_btn' type = 'button' aria-label = 'Scroll to top' title = 'Back to top'><svg viewBox = '0 0 24 24' aria-hidden = 'true'> <path d = 'M12 5l-7 7 1.41 1.41L11 8.83V20h2V8.83l4.59 4.58L19 12z' /></svg></button>
+    </body>
+    <script src = 'https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js'></script><script src = 'https://www.gstatic.com/firebasejs/10.11.0/firebase-analytics-compat.js'></script><script src = 'https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js'></script> <script src = 'AI_Hub_Mechanism.js'></script>
+</html>
