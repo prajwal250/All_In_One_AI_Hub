@@ -7506,3 +7506,7 @@ main>form {
 /* Video -> Video mode picker: its own full-width row above the other options */
 #vv .opts { flex-wrap: wrap; }
 #vv .opt_f_mode { flex: 0 0 100%; width: 100%; }
+
+/* Video -> Image: every picker gets its own full-width row */
+#vi .opts { flex-wrap: wrap; }
+#vi .opts> label { flex: 0 0 100%; width: 100%; }

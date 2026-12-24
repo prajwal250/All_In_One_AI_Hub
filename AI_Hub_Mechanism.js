@@ -3401,7 +3401,7 @@ window.onload = async () => {
             const prompt = g.input.value.trim();
             const file = g.in ? g.file : null;
             if (g.in && !file) return preGenError(g, { kind: 'input', message: `Please add ${g.in === 'image' ? 'an image' : 'a video'} first, by file or link.` }, { hideTime: true });
-            if (!prompt) return preGenError(g, { kind: 'input', message: 'Please write a prompt first.' }, { hideTime: true });
+            if (!prompt && !(g.id === 'vi' && g.optEls?.mode && g.optEls.mode.value !== 'nil')) return preGenError(g, { kind: 'input', message: 'Please write a prompt first.' }, { hideTime: true });
             const maxChars = cfg?.limits?.files?.promptChars;
             if (maxChars && prompt.length > maxChars) return preGenError(g, { kind: 'input', status: 413, message: `Your prompt is ${prompt.length.toLocaleString()} characters, but the maximum is ${maxChars.toLocaleString()}.` }, { hideTime: true });
             resetOutput(g);
@@ -3765,7 +3765,7 @@ window.onload = async () => {
             [['mode', 'mode', v => (opt.modeLabels || {})[v] || v], ['model', 'models', v => v], ['resolution', 'resolution', px], ['quality', 'quality', px], ['duration', 'duration', v => Number.isInteger(Number(v)) ? `${v}s` : v], ['audio', 'audio', v => v]].forEach(([key, src, text]) => {
                 const sel = g.form.querySelector(`.opt_ctl_${key}`), field = sel?.closest('label'), values = opt[src];
                 if (!sel) return;
-                const list = (values || []).filter(v => !['auto', 'nil'].includes(String(v)) || (['audio', 'resolution'].includes(key) && String(v) === 'nil'));
+                const list = (values || []).filter(v => !['auto', 'nil'].includes(String(v)) || (['mode', 'audio', 'resolution'].includes(key) && String(v) === 'nil'));
                 if (key === 'audio') list.sort((x, y) => ['true', 'false', 'nil'].indexOf(String(x)) - ['true', 'false', 'nil'].indexOf(String(y)));
                 else if (key !== 'model' && list.every(v => Number.isFinite(Number(v)))) list.sort((x, y) => Number(x) - Number(y));
                 sel.replaceChildren(...list.map(v => makeEl('option', '', { value: String(v), textContent: String(text(v)), title: String(key === 'mode' ? (opt.modeHints || {})[v] || v : v) })));
