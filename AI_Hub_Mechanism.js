@@ -832,7 +832,7 @@ const serverWake = async () => {
     let banner = null, tick = 0;
     const slow = setTimeout(() => {
         banner = makeEl('div', 'server_wake', { role: 'status' });
-        const show = () => { banner.textContent = `⏳ Server is waking up after being idle. This can take about a minute (${Math.round((Date.now() - started) / 1000)}s)`; };
+        const show = () => { banner.replaceChildren('⏳ Server is waking up after being idle. This can take about a minute (', makeEl('span', 'server_wake_time', { textContent: `${Math.round((Date.now() - started) / 1000)}s` }), ')'); };
         show();
         tick = setInterval(show, 1000);
         document.body.append(banner);

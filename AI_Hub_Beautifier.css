@@ -7530,6 +7530,10 @@ main>form {
     text-align: center;
 }
 
+.server_wake_time {
+    color: #22d3ee;
+}
+
 .server_wake.ready {
     border-color: #34d399;
     color: #a7f3d0;
