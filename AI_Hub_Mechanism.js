@@ -837,9 +837,10 @@ const serverWake = async () => {
         tick = setInterval(show, 1000);
         document.body.append(banner);
     }, 3000);
-    let up = await ping();
+    let up = await ping(), delay = 3000;
     while (!up) {
-        await new Promise(done => setTimeout(done, 3000));
+        await new Promise(done => setTimeout(done, delay));
+        delay = Math.min(delay * 1.5, 30000);
         up = await ping();
     }
     clearTimeout(slow);
