@@ -1082,10 +1082,11 @@ const loaderEl = (text, cls = '') => {
     const box = makeEl('div', `img_loader${cls ? ` ${cls}` : ''}`), dots = makeEl('span', 'ld_dots');
     dots.append(makeEl('i', ''), makeEl('i', ''), makeEl('i', ''));
     box.append(makeEl('span', 'ld_text', { textContent: text }), dots);
-    if (text === 'Checking the new image' || text === 'Preparing your image') {
+    const frame = text === 'Extracting preview';
+    if (frame || text === 'Checking the new image' || text === 'Preparing your image') {
         const clock = makeEl('span', 'ld_clock'), start = Date.now();
         const part = (text, color) => { const el = makeEl('span', '', { textContent: text }); el.style.cssText = `color:${color};-webkit-text-fill-color:${color};font-weight:800`; return el; };
-        const paint = sec => clock.replaceChildren(...(sec < 60 ? [[sec, 's']] : [[Math.floor(sec / 60), 'm '], [sec % 60, 's']]).flatMap(([n, unit]) => [part(n, '#ffd21f'), part(unit, '#7cc4ff')]));
+        const paint = sec => clock.replaceChildren(...(sec < 60 ? [[sec, 's']] : [[Math.floor(sec / 60), 'm '], [sec % 60, 's']]).flatMap(([n, unit]) => [part(n, frame ? '#ff6bd6' : '#ffd21f'), part(unit, frame ? '#5eead4' : '#7cc4ff')]));
         paint(0);
         let shown = false;
         box.append(clock);
@@ -1912,7 +1913,7 @@ const runFramePreview = async (type, time) => {
     if (type === 'end' && vcDuration > 0 && safe >= vcDuration - 0.05) safe = Math.max(0, vcDuration - 0.05);
     safe = Math.max(0, Math.floor(safe * 1000 + 1e-6) / 1000);
     delete box.result;
-    box.innerHTML = '<span>Extracting preview...</span>';
+    box.replaceChildren(loaderEl('Extracting preview'));
     box.parentElement.querySelectorAll('.frame_routes span').forEach(s => s.style.display = 'none');
     try {
         const fld = FLD().clipper;
@@ -1925,7 +1926,8 @@ const runFramePreview = async (type, time) => {
         box.result = { kind: 'image', blob, name, mime: blob.type || (cfg?.formats.find(f => f.extensions.includes(responseExt(res, blob, true)))?.mime || '') };
         box.parentElement.querySelectorAll('.frame_routes span').forEach(s => s.style.display = 'inline-flex');
         vcPreviewAt[type] = Math.round(time * 1000);
-    } catch (err) { if (token !== vcPreviewSeq[type]) return; delete box.result; box.replaceChildren(colorSizes(makeEl('span', '', { textContent: err.status === 401 ? 'Sign in to preview video frames.' : `Preview unavailable: ${err.message}` }))); }
+        genAlert(`${type === 'start' ? 'Start' : 'End'} frame preview`, 'ready');
+    } catch (err) { if (token !== vcPreviewSeq[type]) return; delete box.result; box.replaceChildren(colorSizes(makeEl('span', '', { textContent: err.status === 401 ? 'Sign in to preview video frames.' : `Preview unavailable: ${err.message}` }))); genAlert(`${type === 'start' ? 'Start' : 'End'} frame preview`, 'error'); }
 };
 const syncTimestamps = async (changed, { regenerate = true } = {}) => {
     if (!vcCurrentFile || !vcDuration || vcProcessing) return;
