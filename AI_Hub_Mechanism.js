@@ -827,6 +827,30 @@ const apiFetch = async (endpoint, options, fallback) => {
     if (!res.ok) throw Object.assign(new Error((await res.json().catch(() => ({}))).error || fallback), { status: res.status });
     return res;
 };
+const serverWake = async () => {
+    const started = Date.now(), ping = async () => { try { return (await fetch(`${API_ORIGIN}/AI_Hub_Health`, { cache: 'no-store', signal: AbortSignal.timeout(20000) })).ok; } catch { return false; } };
+    let banner = null, tick = 0;
+    const slow = setTimeout(() => {
+        banner = makeEl('div', 'server_wake', { role: 'status' });
+        const show = () => { banner.textContent = `⏳ Server is waking up after being idle. This can take about a minute (${Math.round((Date.now() - started) / 1000)}s)`; };
+        show();
+        tick = setInterval(show, 1000);
+        document.body.append(banner);
+    }, 3000);
+    let up = await ping();
+    while (!up && Date.now() - started < 180000) {
+        await new Promise(done => setTimeout(done, 3000));
+        up = await ping();
+    }
+    clearTimeout(slow);
+    clearInterval(tick);
+    if (!banner) return;
+    if (!up) return banner.remove();
+    banner.textContent = '✅ Server ready';
+    banner.classList.add('ready');
+    genAlert('Server', 'ready');
+    setTimeout(() => banner.remove(), 5000);
+};
 const draftDb = () => draftOpen ||= new Promise((resolve, reject) => {
     const r = indexedDB.open('aihub_draft', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('d');
@@ -2495,7 +2519,7 @@ const genAlert = (() => {
         unlock();
         if (!ctx) return;
         try {
-            const t0 = ctx.currentTime, bad = kind !== 'success';
+            const t0 = ctx.currentTime, bad = !['success', 'ready'].includes(kind);
             (bad ? [[392, 0], [311.13, .22], [233.08, .44], [174.61, .66]] : [[659.25, 0], [830.61, .17], [987.77, .34], [1318.51, .51]]).forEach(([freq, at]) => {
                 const osc = ctx.createOscillator(), amp = ctx.createGain();
                 osc.type = bad ? 'sawtooth' : 'sine';
@@ -2518,7 +2542,7 @@ const genAlert = (() => {
         chime(kind);
         clearInterval(ringT);
         ringT = setInterval(() => chime(kind), 60000);
-        text = kind === 'success' ? `✅ ${name} finished` : kind === 'cancelled' ? `⏹️ ${name} cancelled` : `❌ ${name} failed`;
+        text = kind === 'ready' ? `✅ ${name} ready` : kind === 'success' ? `✅ ${name} finished` : kind === 'cancelled' ? `⏹️ ${name} cancelled` : `❌ ${name} failed`;
         if (on) return;
         on = true;
         baseTitle = document.title;
@@ -3730,6 +3754,7 @@ window.onload = async () => {
         const n = l.nextElementSibling;
         if (n?.matches('input,textarea') ? n : n?.classList.contains('tx') ? n.querySelector('textarea') : null) l.htmlFor = (n?.matches('input,textarea') ? n : n?.classList.contains('tx') ? n.querySelector('textarea') : null).id;
     });
+    await serverWake();
     try {
         cfg = await (await apiFetch('AI_Hub_Config', {}, 'Could not load the server settings.')).json();
         if (!cfg?.limits?.imageEditor?.maxSide) throw new Error('The running server is older than this page, so it does not send the Image Editor output limits. Stop the server and start it again so it loads the latest AI_Hub_Server.js, then reload this page.');
