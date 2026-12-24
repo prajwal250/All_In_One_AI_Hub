@@ -845,7 +845,11 @@ const serverWake = async () => {
     clearTimeout(slow);
     clearInterval(tick);
     if (!banner) return;
-    if (!up) return banner.remove();
+    if (!up) {
+        banner.textContent = '❌ Server unavailable. Please reload the page in a few minutes.';
+        banner.classList.add('failed');
+        return genAlert('Server', 'failed');
+    }
     banner.textContent = '✅ Server ready';
     banner.classList.add('ready');
     genAlert('Server', 'ready');

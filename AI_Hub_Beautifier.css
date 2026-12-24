@@ -7534,6 +7534,11 @@ main>form {
     color: #22d3ee;
 }
 
+.server_wake.failed {
+    border-color: #f87171;
+    color: #fecaca;
+}
+
 .server_wake.ready {
     border-color: #34d399;
     color: #a7f3d0;
