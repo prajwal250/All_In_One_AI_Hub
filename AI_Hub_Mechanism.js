@@ -1083,14 +1083,17 @@ const loaderEl = (text, cls = '') => {
     dots.append(makeEl('i', ''), makeEl('i', ''), makeEl('i', ''));
     box.append(makeEl('span', 'ld_text', { textContent: text }), dots);
     if (text === 'Checking the new image' || text === 'Preparing your image') {
-        const clock = makeEl('span', 'ld_text', { textContent: '0s' }), start = Date.now();
+        const clock = makeEl('span', 'ld_clock'), start = Date.now();
+        const part = (text, color) => { const el = makeEl('span', '', { textContent: text }); el.style.cssText = `color:${color};-webkit-text-fill-color:${color};font-weight:800`; return el; };
+        const paint = sec => clock.replaceChildren(...(sec < 60 ? [[sec, 's']] : [[Math.floor(sec / 60), 'm '], [sec % 60, 's']]).flatMap(([n, unit]) => [part(n, '#ffd21f'), part(unit, '#7cc4ff')]));
+        paint(0);
         let shown = false;
         box.append(clock);
         const tick = setInterval(() => {
             if (!box.isConnected) { if (shown || Date.now() - start > 60000) clearInterval(tick); return; }
             shown = true;
             const sec = Math.floor((Date.now() - start) / 1000);
-            clock.textContent = sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${sec % 60}s`;
+            paint(sec);
         }, 250);
     }
     return box;
