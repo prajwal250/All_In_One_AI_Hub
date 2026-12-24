@@ -828,7 +828,7 @@ const apiFetch = async (endpoint, options, fallback) => {
     return res;
 };
 const serverWake = async () => {
-    const started = Date.now(), ping = async () => { try { return (await fetch(`${API_ORIGIN}/AI_Hub_Health`, { cache: 'no-store', signal: AbortSignal.timeout(20000) })).ok; } catch { return false; } };
+    const started = Date.now(), ping = async () => { try { return (await fetch(`${API_ORIGIN}/AI_Hub_Health`, { cache: 'no-store' })).ok; } catch { return false; } };
     let banner = null, tick = 0;
     const slow = setTimeout(() => {
         banner = makeEl('div', 'server_wake', { role: 'status' });
@@ -838,18 +838,13 @@ const serverWake = async () => {
         document.body.append(banner);
     }, 3000);
     let up = await ping();
-    while (!up && Date.now() - started < 180000) {
+    while (!up) {
         await new Promise(done => setTimeout(done, 3000));
         up = await ping();
     }
     clearTimeout(slow);
     clearInterval(tick);
     if (!banner) return;
-    if (!up) {
-        banner.textContent = '❌ Server unavailable. Please reload the page in a few minutes.';
-        banner.classList.add('failed');
-        return genAlert('Server', 'failed');
-    }
     banner.textContent = '✅ Server ready';
     banner.classList.add('ready');
     genAlert('Server', 'ready');
