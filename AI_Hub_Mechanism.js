@@ -810,6 +810,50 @@ const bindPlan = () => {
         setPlanOp(false);
     };
 };
+const TOOL_ACTIONS = { clipper: 'trimming', merger: 'merging', imageEditor: 'image editing', imageEditorLoad: 'image loading', imageEditorEnhance: 'Auto Enhance', videoPreview: 'video preview', imagePreview: 'image preview' };
+const toolOf = endpoint => Object.keys(TOOL_ACTIONS).find(key => cfg?.contract?.endpoints?.[key] === String(endpoint || '').split('?')[0].replace(/^\/+/, ''));
+const mediaFacts = file => new Promise(resolve => {
+    const video = file.type.startsWith('video/'), url = URL.createObjectURL(file), el = document.createElement(video ? 'video' : 'img');
+    const done = () => { clearTimeout(timer); URL.revokeObjectURL(url); resolve({ side: Math.max(el.videoWidth || el.naturalWidth || 0, el.videoHeight || el.naturalHeight || 0), width: el.videoWidth || el.naturalWidth || 0, height: el.videoHeight || el.naturalHeight || 0, seconds: Number.isFinite(el.duration) ? el.duration : 0 }); };
+    const timer = setTimeout(done, 3000);
+    el[video ? 'onloadedmetadata' : 'onload'] = el.onerror = done;
+    if (video) el.preload = 'metadata';
+    el.src = url;
+});
+const heavyInput = async (tool, body) => {
+    let files = body instanceof FormData ? [...body.values()].filter(v => v instanceof Blob) : [];
+    if (!files.length) files = [tool.startsWith('imageEditor') ? ieCurrentFile : vcCurrentFile].filter(Boolean);
+    if (!files.length) return '';
+    const facts = await Promise.all(files.map(mediaFacts)), big = facts.reduce((a, b) => b.side > a.side ? b : a);
+    const mb = files.reduce((sum, f) => sum + f.size, 0) / 1048576, seconds = facts.reduce((sum, f) => sum + f.seconds, 0);
+    const format = body instanceof FormData && tool === 'clipper' ? String(body.get(FLD().clipper.format) || '') : '';
+    const facts_text = [`${files.length > 1 ? `${files.length} files, ` : ''}${mb.toFixed(1)} MB`, big.side ? `${big.width}×${big.height}` : '', seconds ? `${Math.round(seconds)} seconds long` : '', /webm/i.test(format) ? 'WEBM output' : ''].filter(Boolean).join(', ');
+    const heavy = [big.side >= 1920 && 'high resolution', mb >= 50 && 'large size', seconds >= 300 && 'long duration', /webm/i.test(format) && 'slow, memory-hungry WEBM encoding', files.length > 3 && 'many files'].filter(Boolean);
+    return ` Your input: ${facts_text}.${heavy.length ? ` Likely too heavy because of: ${heavy.join(', ')}.` : ''}`;
+};
+const serverFault = async (tool, options, started) => {
+    const network = message => Object.assign(new Error(message), { kind: 'network' });
+    const server = message => Object.assign(new Error(message), { kind: 'server' });
+    const health = `${API_ORIGIN}/AI_Hub_Health`, offline = 'Your device is offline. Check your internet connection, then try again.';
+    const probe = init => fetch(health, { cache: 'no-store', signal: AbortSignal.timeout(8000), ...init });
+    let alive = null;
+    for (let i = 0; i < 6 && !alive; i++) {
+        options?.signal?.throwIfAborted();
+        if (!navigator.onLine) return network(offline);
+        try { const res = await probe(); if (res.ok) alive = await res.json(); } catch { }
+        if (!alive) await new Promise(done => setTimeout(done, 5000));
+    }
+    options?.signal?.throwIfAborted();
+    const action = TOOL_ACTIONS[tool], advice = ' Try a shorter or smaller input, or a lower quality.';
+    if (alive) {
+        const restarted = alive.uptime * 1000 < Date.now() - started + 2000;
+        if (alive.uptime !== undefined && !restarted) return network(`The connection was cut during ${action}, but the server did not restart. This is usually a brief network drop. Please try again.`);
+        return server(`The server ${restarted ? 'crashed and restarted' : 'most likely crashed'} during ${action}, probably because it ran out of memory.${await heavyInput(tool, options?.body)}${advice}`);
+    }
+    try { await probe({ mode: 'no-cors' }); }
+    catch { return network('Could not reach the server. Check your internet connection, then try again in a minute.'); }
+    return server(`The server stopped responding during ${action} and is still down or restarting, probably because it ran out of memory.${await heavyInput(tool, options?.body)} Wait a minute before trying again.${advice}`);
+};
 const apiFetch = async (endpoint, options, fallback) => {
     let res;
     const headers = { 'X-Time-Zone': TIME_ZONE };
@@ -818,9 +862,14 @@ const apiFetch = async (endpoint, options, fallback) => {
         catch { }
     }
     options = { ...options, headers: { ...options?.headers, ...headers } };
-    try { res = await fetch(`${API_ORIGIN}/${String(endpoint || '').replace(/^\/+/, '')}`, options); }
+    const tool = toolOf(endpoint), started = Date.now();
+    try {
+        res = await fetch(`${API_ORIGIN}/${String(endpoint || '').replace(/^\/+/, '')}`, options);
+        if (tool && res.ok) res = new Response(await res.blob(), { status: res.status, headers: res.headers });
+    }
     catch (err) {
         if (err?.name === 'AbortError') throw err;
+        if (tool) throw await serverFault(tool, options, started);
         throw Object.assign(new Error('Could not reach the server. Check that it is running and your connection is working, then try again.'), { kind: 'network' });
     }
     if (Object.values(cfg?.contract?.endpoints?.generate || {}).includes(endpoint)) refreshPlan();
@@ -1312,7 +1361,7 @@ const preGenError = (host, err, { hideTime = false } = {}) => {
     host.download.onclick = null;
     metaSpans(host.form).forEach(sp => sp.style.display = 'none');
     const card = makeEl('section', `out_error${cancelled ? '_info' : auth ? '_auth' : ''}`);
-    const head = makeEl('div', ''), title = [[x => x.kind === 'cancelled', 'Cancelled'], [x => x.kind === 'auth' || x.status === 401, 'Sign in required'], [x => x.kind === 'input', 'Check your input'], [x => x.kind === 'network', 'Connection problem'], [x => x.status === 413, 'File too large'], [x => x.status === 429, 'Too many requests'], [x => x.status === 501, 'Not available yet'], [x => x.status === 404, 'Service not found'], [x => x.status >= 500, 'Server error'], [x => x.status >= 400, 'Request could not be processed']].find(([test]) => test(e))?.[1] || 'Something went wrong', message = String(e.message || '').trim() || 'An unexpected error occurred.';
+    const head = makeEl('div', ''), title = [[x => x.kind === 'cancelled', 'Cancelled'], [x => x.kind === 'auth' || x.status === 401, 'Sign in required'], [x => x.kind === 'input', 'Check your input'], [x => x.kind === 'network', 'Connection problem'], [x => x.kind === 'server', 'Server error'], [x => x.status === 413, 'File too large'], [x => x.status === 429, 'Too many requests'], [x => x.status === 501, 'Not available yet'], [x => x.status === 404, 'Service not found'], [x => x.status >= 500, 'Server error'], [x => x.status >= 400, 'Request could not be processed']].find(([test]) => test(e))?.[1] || 'Something went wrong', message = String(e.message || '').trim() || 'An unexpected error occurred.';
     head.append(makeEl('span', 'oe_label', { textContent: host.name }), makeEl('span', 'oe_title', { textContent: title }));
     if (e.status) head.append(makeEl('span', 'oe_code', { textContent: `HTTP ${e.status}` }));
     const body = makeEl('div', '');
