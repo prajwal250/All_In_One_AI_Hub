@@ -7554,3 +7554,16 @@ main>form {
     border-color: #34d399;
     color: #a7f3d0;
 }
+
+.val_label, .val_why, .val_width, .val_height, .val_format, .val_output, .val_files { font-weight: 800; }
+.val_label { color: #fde047; }
+.val_why { color: #fb7185; }
+.val_width { color: #f9a8d4; }
+.val_height { color: #c084fc; }
+.val_format { color: #bef264; }
+.val_output { color: #818cf8; }
+.val_files { color: #34d399; }
+
+.ie_head:has(> :is(#vc_export_reset, #ie_export_reset)) { flex-wrap: wrap; }
+#vc_export_reset, #ie_export_reset { flex: 1 0 100%; width: 100%; }
+.vc_audio_block > .ie_grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }

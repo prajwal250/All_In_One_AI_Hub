@@ -552,7 +552,7 @@ const sentenceLines = text => String(text).replace(/(?<!\b(?:e\.g|i\.e|vs|etc)\.
 const colorSizes = (el, flow = false) => {
     el.classList.add('sent_lines');
     el.textContent = flow ? el.textContent.replace(/\s*\n\s*/g, ' ').trim() : sentenceLines(el.textContent);
-    const re = /"[^"\n]*"|Video (?:Clipper|Merger)|Image Editor|\bat (?:least|most)\b|(?:(?:was|were|is|are) )?(?:also )?not (?:added|a supported)\b|\bis empty\b|\balready added\b|\bleft unchanged\b|\bRemove\b|(?<![\w.])\d[\d,]*(?:\.\d+)?(?:\s?(GB|MB|KB|x|ms|seconds?|secs?|minutes?|mins?|fps|px|s|%))?(?!\w)/gi;
+    const re = /"[^"\n]*"|\bYour input:|\bLikely too heavy because of:|\bhigh resolution\b|\blarge size\b|\blong duration\b|\bslow, memory-hungry WEBM encoding\b|\bmany files\b|\b\d+ files\b|\d+(?=×\d)|(?<=×)\d+|\b(?:MP4|MOV|WEBM|MKV|AVI|MPEG)\b|(?<=\b(?:MP4|MOV|WEBM|MKV|AVI|MPEG) )output\b|Video (?:Clipper|Merger)|Image Editor|\bat (?:least|most)\b|(?:(?:was|were|is|are) )?(?:also )?not (?:added|a supported)\b|\bis empty\b|\balready added\b|\bleft unchanged\b|\bRemove\b|(?<![\w.])\d[\d,]*(?:\.\d+)?(?:\s?(GB|MB|KB|x|ms|seconds?|secs?|minutes?|mins?|fps|px|s|%))?(?!\w)/gi;
     const kinds = { gb: 'size', mb: 'size', kb: 'size', x: 'speed', ms: 'time', s: 'time', sec: 'time', secs: 'time', second: 'time', seconds: 'time', min: 'time', mins: 'time', minute: 'time', minutes: 'time' };
     const lineKinds = [[/^It was not added\b/, 'line_bad'], [/^To use it anyway\b/, 'line_good'], [/^(Add it there|Then send)\b/, 'line_tip']];
     const nodes = [];
@@ -563,7 +563,7 @@ const colorSizes = (el, flow = false) => {
         re.lastIndex = 0;
         while ((m = re.exec(line))) {
             const token = m[0];
-            const cls = token[0] === '"' ? 'val_name' : /^(?:video |image editor)/i.test(token) ? 'val_tool' : /^at (?:least|most)$/i.test(token) ? 'val_limit' : /not (?:added|a supported)$|^is empty$/i.test(token) ? 'val_bad' : /^already added$/i.test(token) ? 'val_warn' : /^left unchanged$/i.test(token) ? 'val_good' : /^remove$/i.test(token) ? 'val_action' : `val_${kinds[(m[1] || '').toLowerCase()] || 'num'}`;
+            const cls = token[0] === '"' ? 'val_name' : /^(?:video |image editor)/i.test(token) ? 'val_tool' : /^at (?:least|most)$/i.test(token) ? 'val_limit' : /not (?:added|a supported)$|^is empty$/i.test(token) ? 'val_bad' : /^already added$/i.test(token) ? 'val_warn' : /^left unchanged$/i.test(token) ? 'val_good' : /^remove$/i.test(token) ? 'val_action' : /^your input:$/i.test(token) ? 'val_label' : /^likely too heavy/i.test(token) ? 'val_why' : /^high resolution$/i.test(token) || line[m.index + token.length] === '×' ? 'val_width' : line[m.index - 1] === '×' ? 'val_height' : /^large size$/i.test(token) ? 'val_size' : /^long duration$/i.test(token) ? 'val_time' : /files$/i.test(token) ? 'val_files' : /^output$/i.test(token) ? 'val_output' : /webm encoding$|^(?:mp4|mov|webm|mkv|avi|mpeg)$/i.test(token) ? 'val_format' : `val_${kinds[(m[1] || '').toLowerCase()] || 'num'}`;
             parts.push(line.slice(last, m.index), makeEl('span', cls, { textContent: token }));
             last = m.index + token.length;
         }
@@ -873,7 +873,12 @@ const apiFetch = async (endpoint, options, fallback) => {
         throw Object.assign(new Error('Could not reach the server. Check that it is running and your connection is working, then try again.'), { kind: 'network' });
     }
     if (Object.values(cfg?.contract?.endpoints?.generate || {}).includes(endpoint)) refreshPlan();
-    if (!res.ok) throw Object.assign(new Error((await res.json().catch(() => ({}))).error || fallback), { status: res.status });
+    if (!res.ok) {
+        const error = (await res.json().catch(() => ({}))).error;
+        if (tool && !error && [502, 503, 504].includes(res.status)) throw await serverFault(tool, options, started);
+        if (tool && /ran out of memory/i.test(error || '')) throw Object.assign(new Error(`The server ran out of memory during ${TOOL_ACTIONS[tool]}.${await heavyInput(tool, options?.body)} Try a shorter or smaller input, or a lower quality.`), { status: res.status, kind: 'server' });
+        throw Object.assign(new Error(error || fallback), { status: res.status });
+    }
     return res;
 };
 const serverWake = async () => {
@@ -2462,12 +2467,11 @@ const heicToBrowserImage = async file => {
 };
 const ieUpload = async (file, signal = null) => {
     const fld = FLD().imageEditor, fd = new FormData();
-    const decoded = await heicToBrowserImage(file);
     signal?.throwIfAborted();
-    fd.append(fld.file, decoded || file);
+    fd.append(fld.file, file);
     const res = await apiFetch(EP().imageEditorLoad, { method: 'POST', body: fd, signal }, 'Image editing failed.'), blob = await res.blob(), token = res.headers.get('X-Edit-Token'), num = name => Number(res.headers.get(name));
     if (!blob.size || !token) throw new Error('The server returned an empty preview.');
-    return { blob, token, w: num('X-Edit-Width'), h: num('X-Edit-Height'), frames: num('X-Edit-Frames'), format: decoded ? 'heic' : res.headers.get('X-Edit-Format') || null };
+    return { blob, token, w: num('X-Edit-Width'), h: num('X-Edit-Height'), frames: num('X-Edit-Frames'), format: res.headers.get('X-Edit-Format') || null };
 };
 const ieWithToken = async call => {
     try { return await call(); }
