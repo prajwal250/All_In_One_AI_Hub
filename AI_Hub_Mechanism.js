@@ -2364,12 +2364,44 @@ const ieResetExport = () => {
     ieSyncExport();
 };
 const ieResponseLabel = res => { try { return decodeURIComponent(res.headers.get('X-Edit-Label') || '') || 'Refined Image'; } catch { return 'Refined Image'; } };
+const HEIC_LIB = 'https://cdn.jsdelivr.net/npm/libheif-js@1.18.2/libheif-wasm/libheif-bundle.js';
+const heicCache = new WeakMap();
+const heicToBrowserImage = async file => {
+    if (!/^image\/hei[cf]/i.test(file.type) && !/\.(heic|heif|hif)$/i.test(file.name || '')) return null;
+    if (heicCache.has(file)) return heicCache.get(file);
+    try {
+        await loadScriptOnce(HEIC_LIB, 30);
+        let lib = window.libheif;
+        if (typeof lib === 'function') lib = lib();
+        if (lib.ready) await lib.ready;
+        const image = new lib.HeifDecoder().decode(new Uint8Array(await file.arrayBuffer()))[0];
+        const w = image.get_width(), h = image.get_height(), canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d'), pixels = ctx.createImageData(w, h);
+        await new Promise((ok, no) => image.display(pixels, out => out ? ok() : no(new Error('HEIC decode failed'))));
+        ctx.putImageData(pixels, 0, 0);
+        let clear = false;
+        for (let i = 3; i < pixels.data.length && !clear; i += 4) clear = pixels.data[i] < 255;
+        const type = clear ? 'image/png' : 'image/jpeg';
+        const blob = await new Promise(ok => canvas.toBlob(ok, type, 0.95));
+        if (!blob) return null;
+        const out = new File([blob], String(file.name || 'image').replace(/\.[^.]*$/, '') + (clear ? '.png' : '.jpg'), { type });
+        heicCache.set(file, out);
+        return out;
+    } catch (err) {
+        console.warn('Browser HEIC decode failed, uploading the original.', err);
+        return null;
+    }
+};
 const ieUpload = async (file, signal = null) => {
     const fld = FLD().imageEditor, fd = new FormData();
-    fd.append(fld.file, file);
+    const decoded = await heicToBrowserImage(file);
+    signal?.throwIfAborted();
+    fd.append(fld.file, decoded || file);
     const res = await apiFetch(EP().imageEditorLoad, { method: 'POST', body: fd, signal }, 'Image editing failed.'), blob = await res.blob(), token = res.headers.get('X-Edit-Token'), num = name => Number(res.headers.get(name));
     if (!blob.size || !token) throw new Error('The server returned an empty preview.');
-    return { blob, token, w: num('X-Edit-Width'), h: num('X-Edit-Height'), frames: num('X-Edit-Frames'), format: res.headers.get('X-Edit-Format') || null };
+    return { blob, token, w: num('X-Edit-Width'), h: num('X-Edit-Height'), frames: num('X-Edit-Frames'), format: decoded ? 'heic' : res.headers.get('X-Edit-Format') || null };
 };
 const ieWithToken = async call => {
     try { return await call(); }
