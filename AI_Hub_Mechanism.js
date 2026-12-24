@@ -1082,6 +1082,17 @@ const loaderEl = (text, cls = '') => {
     const box = makeEl('div', `img_loader${cls ? ` ${cls}` : ''}`), dots = makeEl('span', 'ld_dots');
     dots.append(makeEl('i', ''), makeEl('i', ''), makeEl('i', ''));
     box.append(makeEl('span', 'ld_text', { textContent: text }), dots);
+    if (text === 'Checking the new image' || text === 'Preparing your image') {
+        const clock = makeEl('span', 'ld_text', { textContent: '0s' }), start = Date.now();
+        let shown = false;
+        box.append(clock);
+        const tick = setInterval(() => {
+            if (!box.isConnected) { if (shown || Date.now() - start > 60000) clearInterval(tick); return; }
+            shown = true;
+            const sec = Math.floor((Date.now() - start) / 1000);
+            clock.textContent = sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${sec % 60}s`;
+        }, 250);
+    }
     return box;
 };
 const readyImage = async (blob, raw = URL.createObjectURL(blob)) => {
@@ -1518,6 +1529,7 @@ const uiDialogNext = () => {
     const job = uiDlg.queue.shift();
     if (!job) { uiDlg.open = false; document.documentElement.classList.remove('ui_dlg_lock'); return; }
     uiDlg.open = true;
+    genAlert('Action needed', 'attention');
     document.documentElement.classList.add('ui_dlg_lock');
     const { spec, resolve } = job, kind = spec.kind, tone = spec.tone || (kind === 'alert' ? 'info' : 'question');
     const paras = String(spec.message ?? '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
@@ -2551,8 +2563,8 @@ const genAlert = (() => {
         unlock();
         if (!ctx) return;
         try {
-            const t0 = ctx.currentTime, bad = !['success', 'ready'].includes(kind);
-            (bad ? [[392, 0], [311.13, .22], [233.08, .44], [174.61, .66]] : [[659.25, 0], [830.61, .17], [987.77, .34], [1318.51, .51]]).forEach(([freq, at]) => {
+            const t0 = ctx.currentTime, ask = kind === 'attention', bad = !ask && !['success', 'ready'].includes(kind);
+            (ask ? [[880, 0], [1174.66, .14]] : bad ? [[392, 0], [311.13, .22], [233.08, .44], [174.61, .66]] : [[659.25, 0], [830.61, .17], [987.77, .34], [1318.51, .51]]).forEach(([freq, at]) => {
                 const osc = ctx.createOscillator(), amp = ctx.createGain();
                 osc.type = bad ? 'sawtooth' : 'sine';
                 osc.frequency.value = freq;
@@ -2574,7 +2586,7 @@ const genAlert = (() => {
         chime(kind);
         clearInterval(ringT);
         ringT = setInterval(() => chime(kind), 60000);
-        text = kind === 'ready' ? `✅ ${name} ready` : kind === 'success' ? `✅ ${name} finished` : kind === 'cancelled' ? `⏹️ ${name} cancelled` : `❌ ${name} failed`;
+        text = kind === 'attention' ? `🔔 ${name}` : kind === 'ready' ? `✅ ${name} ready` : kind === 'success' ? `✅ ${name} finished` : kind === 'cancelled' ? `⏹️ ${name} cancelled` : `❌ ${name} failed`;
         if (on) return;
         on = true;
         baseTitle = document.title;
