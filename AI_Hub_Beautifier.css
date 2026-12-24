@@ -3601,10 +3601,21 @@ form button:disabled {
 }
 
 .trim_time {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr) auto);
     align-items: center;
     gap: 6px;
+    width: 100%;
     margin: 0;
+}
+
+.trim_time .time_unit:last-child {
+    margin-right: 0;
+}
+
+.trim_time .num_input_time {
+    width: 100%;
+    min-width: 0;
 }
 
 .time_unit {
