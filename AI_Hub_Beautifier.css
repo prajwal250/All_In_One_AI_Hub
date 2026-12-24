@@ -7509,7 +7509,9 @@ main>form {
 
 /* Video -> Image: every picker gets its own full-width row */
 #vi .opts { flex-wrap: wrap; }
-#vi .opts> label { flex: 0 0 100%; width: 100%; }
+#vi .opts> .opt_f_mode { order: 1; flex: 1 1 auto; }
+#vi .opts> .opt_f_res { order: 2; flex: 0 0 7.5em; }
+#vi .opts> .opt_f_model { order: 3; flex: 0 0 100%; width: 100%; }
 
 .server_wake {
     position: fixed;
