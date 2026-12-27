@@ -592,6 +592,7 @@ const durNodes = (sec, legacy = false) => {
     return [...pair(String(m), 'min'), ...pair(String(sec - m * 60), 'sec')];
 };
 const paintTime = (span, rows) => {
+    delete span.dataset.end;
     span.style.display = 'inline-flex';
     span.replaceChildren(...rows.map(([key, label, sec]) => {
         const row = makeEl('span', `tm_${key}`);
@@ -1358,6 +1359,11 @@ const preGenError = (host, err, { hideTime = false } = {}) => {
     host.pending = null;
     clearPostNotes(host);
     if (hideTime) { host.time.style.display = 'none'; host.time.textContent = ''; }
+    else {
+        stopTimer(host.time);
+        const tag = host.time.querySelector('small'), end = err?.kind === 'cancelled' ? 'cancelled' : 'failed';
+        if (tag) { tag.textContent = end === 'cancelled' ? 'Cancelled after' : 'Failed after'; host.time.dataset.end = end; }
+    }
     const e = err || {}, cancelled = e.kind === 'cancelled', auth = e.kind === 'auth' || e.status === 401;
     if (host.output.objectUrl) { URL.revokeObjectURL(host.output.objectUrl); delete host.output.objectUrl; }
     if (host.output.previewUrl) { URL.revokeObjectURL(host.output.previewUrl); delete host.output.previewUrl; }
@@ -1372,7 +1378,7 @@ const preGenError = (host, err, { hideTime = false } = {}) => {
     const body = makeEl('div', '');
     body.append(head, colorSizes(makeEl('div', 'oe_msg', { textContent: String(message).split(`${host.name} generation`).join(`${host.name.replace(/ /g, '\u00a0')}\u00a0generation`).split(host.name).join(host.name.replace(/ /g, '\u00a0')) })), makeEl('div', 'oe_hint sent_lines', { textContent: sentenceLines(cancelled ? 'Nothing was generated. You can start again whenever you like.' : auth ? 'Nothing was generated. Sign in with the button at the top, then press the action button again.' : 'Nothing was generated. Adjust your input and try again.') }));
     if (!cancelled) body.append(copyErrorBtn(() => `${host.name} - ${title}${e.status ? ` (HTTP ${e.status})` : ''}: ${message}`));
-    card.append(makeEl('span', 'oe_icon', { textContent: cancelled ? 'i' : auth ? '🔒' : '!' }), body, closeBtn(() => { host.output.textContent = host.placeholder ?? ''; }));
+    card.append(makeEl('span', 'oe_icon', { textContent: cancelled ? 'i' : auth ? '🔒' : '!' }), body, closeBtn(() => { host.output.textContent = host.placeholder ?? ''; host.time.style.display = 'none'; host.time.textContent = ''; }));
     host.output.replaceChildren(card);
     if (cancelled) pageScroll(card, { behavior: 'instant', block: 'center' });
 };
@@ -2784,7 +2790,6 @@ vcHost.form.onsubmit = async e => {
         show(metaSpans(vcHost.form));
     } catch (err) {
         stopTimer(vcTime);
-        vcTime.style.display = 'none';
         if (err.name === 'AbortError') preGenError(vcHost, { kind: 'cancelled', message: 'You cancelled the trimming process.' });
         else if (rendered) setPostNote(vcHost, 'error', `Failed after trimming: ${err.message}. Your trimmed video is still on screen.`, 'error');
         else preGenError(vcHost, err);
@@ -2844,8 +2849,6 @@ mvHost.form.onsubmit = async e => {
         succeeded = true;
     } catch (err) {
         stopTimer(mvTime);
-        mvTime.style.display = 'none';
-        mvTime.textContent = '';
         if (err.name === 'AbortError') preGenError(mvHost, { kind: 'cancelled', message: 'You cancelled the merging process.' });
         else if (rendered) setPostNote(mvHost, 'error', `Failed after merging: ${err.message}. Your merged video is still on screen.`, 'error');
         else preGenError(mvHost, err);
@@ -2914,7 +2917,6 @@ ieHost.form.onsubmit = async e => {
         show(metaSpans(ieHost.form));
     } catch (err) {
         stopTimer(ieTime);
-        ieTime.style.display = 'none';
         if (err.name === 'AbortError') preGenError(ieHost, { kind: 'cancelled', message: 'You cancelled refining the image.' });
         else if (rendered) setPostNote(ieHost, 'error', `Failed after refining: ${err.message}. Your refined image is still on screen.`, 'error');
         else preGenError(ieHost, err);
@@ -3746,7 +3748,7 @@ window.onload = async () => {
                     } catch { }
                     if (!g.rendered) g.token = null;
                 }
-                if (err?.name === 'AbortError') preGenError(g, { kind: 'cancelled', message: `You cancelled the ${g.name} generation.` }, { hideTime: true });
+                if (err?.name === 'AbortError') preGenError(g, { kind: 'cancelled', message: `You cancelled the ${g.name} generation.` });
                 else if (g.rendered) setPostNote(g, 'error', `Something failed after generation: ${err.message}. Your generated output is still on screen.`, 'error');
                 else preGenError(g, err);
             } finally {

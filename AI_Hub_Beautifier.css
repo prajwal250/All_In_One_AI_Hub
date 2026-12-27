@@ -7567,3 +7567,8 @@ main>form {
 .ie_head:has(> :is(#vc_export_reset, #ie_export_reset)) { flex-wrap: wrap; }
 #vc_export_reset, #ie_export_reset { flex: 1 0 100%; width: 100%; }
 .vc_audio_block > .ie_grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+
+[data-end] { filter: none; border-color: currentColor !important; box-shadow: none !important; animation: none !important; }
+[data-end="failed"] { color: #ff8a8a !important; background: #3a1018 !important; }
+[data-end="cancelled"] { color: #ffc266 !important; background: #33220a !important; }
+[data-end] * { color: inherit !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; }
